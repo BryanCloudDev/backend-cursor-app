@@ -41,8 +41,11 @@ FALLBACK_PLANS = {
 }
 
 def get_gemini_model():
-    """Inicializar modelo Gemini con manejo de errores"""
+    """Inicializar modelo Gemini con configuración optimizada"""
     try:
+        print("🤖 Intentando conectar con Gemini...")
+        
+        GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
         if not GEMINI_API_KEY:
             print("❌ GEMINI_API_KEY no encontrada")
             raise ValueError("GEMINI_API_KEY no encontrada")
@@ -63,27 +66,36 @@ def get_gemini_model():
         return None
 
 def create_meal_plan_prompt(available_ingredients, diet_type, restrictions, cuisine_type):
-    """Crear prompt ultra-optimizado para máxima velocidad"""
-    return f"""Receta con: {available_ingredients}
-Dieta: {diet_type} | Sin: {restrictions} | Estilo: {cuisine_type}
+    """Crear prompt optimizado para recetas con ingredientes disponibles"""
+    return f"""Crea 1 receta usando SOLO estos ingredientes: {available_ingredients}
+
+Preferencias:
+- Dieta: {diet_type}
+- Restricciones: {restrictions} 
+- Cocina: {cuisine_type}
+
+IMPORTANTE: 
+- Usa SOLO los ingredientes listados
+- NO incluyas ingredientes que no estén disponibles
+- Añade solo condimentos básicos (sal, pimienta, aceite) si no están listados
+- La lista de compras debe ser para condimentos básicos que falten
 
 JSON:
 {{
   "recipes": [{{
-    "name": "Plato Principal",
-    "description": "Comida rápida y nutritiva",
-    "prep_time": "15 min",
+    "name": "Nombre del Plato",
+    "description": "Descripción breve",
+    "prep_time": "X min",
     "difficulty": "Fácil",
     "ingredients_needed": [
-      {{"ingredient": "ingrediente1", "amount": "cantidad", "available": true}},
-      {{"ingredient": "ingrediente2", "amount": "cantidad", "available": true}}
+      {{"ingredient": "ingrediente_disponible", "amount": "cantidad", "available": true}}
     ],
     "instructions": ["Paso 1", "Paso 2", "Paso 3"],
     "nutrition": {{"calories": 400, "protein": "30g", "carbs": "50g", "fat": "10g"}},
     "servings": 2
   }}],
-  "shopping_list": ["sal"],
-  "tips": ["Cocina rápido"]
+  "shopping_list": ["solo condimentos básicos que falten"],
+  "tips": ["Consejos útiles"]
 }}"""
 
 def generate_fallback_recipes(available_ingredients, diet_type, restrictions, cuisine_type):
